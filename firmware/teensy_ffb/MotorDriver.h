@@ -4,9 +4,9 @@
 //
 //  Same idea as PositionSensor.h: this lists what a motor driver must be able
 //  to do, without saying how. Bts7960Driver.h is the version for the BTS7960
-//  board and a brushed DC motor. If you move to a hoverboard (brushless) motor
-//  with an ODrive or VESC later, you write e.g. an ODriveDriver class with
-//  these same functions and change one line in teensy_ffb.ino.
+//  board and a brushed DC motor. HoverboardDriver.h is the version for a
+//  hoverboard hub motor on a hacked hoverboard mainboard. config.h
+//  (MOTOR_DRIVER) picks which one is used.
 //
 //  Torque is a number from -1.0 to +1.0:
 //    +1.0 = full power turning the wheel to the RIGHT
@@ -14,6 +14,7 @@
 //     0.0 = no force
 // =============================================================================
 #pragma once
+#include <Arduino.h>
 
 class MotorDriver {
  public:
@@ -31,4 +32,11 @@ class MotorDriver {
 
   // The last torque that was actually applied (for the serial monitor).
   virtual float torque() const = 0;
+
+  // Called on every pass of loop(). Drivers that talk to a separate board
+  // read its replies here. Most drivers need nothing.
+  virtual void update() {}
+
+  // Print driver details for the "motor info" command.
+  virtual void printInfo() { Serial.println(F("No extra motor driver info.")); }
 };
