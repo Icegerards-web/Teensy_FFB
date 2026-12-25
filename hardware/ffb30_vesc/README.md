@@ -66,11 +66,11 @@ metal pad under U2. If either is wrong the board will not work, and PCBWay can s
 
 ### What it costs
 
-Parts are about **$13 per board** (single-piece prices, some of them estimates). PCBWay asks $5 for
-the bare boards and starts at about $29 for assembly in its Christmas offer. For five boards that
-is roughly **$100 to $120, or $20 to $25 per board**, before shipping (part of it can be covered by the offer),
-VAT and import costs. One single board does not get near that price, because the start-up costs are
-the same for one or five. The quote on their site is what counts.
+PCBWay's online quote on 25 December 2026 for five boards sent to the Netherlands: $5 for the bare
+boards, $128.82 for assembly, shipping free through the discount. That is **$133.82 without the
+components**. The parts are about $13 per board (single-piece prices, some of them estimates), so
+expect roughly **$200 in total, or $40 per board**, before VAT and import costs. PCBWay sets the
+final price after looking at the files.
 
 ## First power-up
 
