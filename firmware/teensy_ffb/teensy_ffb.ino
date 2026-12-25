@@ -39,6 +39,7 @@
 // =============================================================================
 #include "AxisMath.h"
 #include "Bts7960Driver.h"
+#include "HoverboardDriver.h"
 #include "Calibration.h"
 #include "Debouncer.h"
 #include "FfbUsb.h"
@@ -59,8 +60,14 @@ PositionSensor& steering = potSensor;
 
 // ----- The motor driver ------------------------------------------------------
 // Same idea: the ONE place that decides which motor driver we use.
+// MOTOR_DRIVER in config.h picks one.
+#if MOTOR_DRIVER == MOTOR_HOVERBOARD
+HoverboardDriver hoverboardDriver(HOVERBOARD_SERIAL, HOVERBOARD_BAUD, MOTOR_INVERT);
+MotorDriver& motor = hoverboardDriver;
+#else
 Bts7960Driver bts7960(MOTOR_RPWM_PIN, MOTOR_LPWM_PIN, MOTOR_ENABLE_PIN, MOTOR_INVERT);
 MotorDriver& motor = bts7960;
+#endif
 
 ForceSafety safety;
 axis::VelocityEstimator velocity;      // wheel speed, deg/s
@@ -348,6 +355,7 @@ void printHelp() {
       "  motor on      enable the motor (also clears latched faults)\n"
       "  motor off     disable the motor\n"
       "  motor test    gentle push right, then left (checks direction)\n"
+      "  motor info    motor driver details (hoverboard: battery, temp, link)\n"
       "  maxtorque N   motor power ceiling in percent (e.g. maxtorque 30)\n"
       "  endstop N     end-stop stiffness, percent torque per degree (e.g. 10)\n"
       "  autoarm on|off  enable the motor automatically at power-up\n"
@@ -541,6 +549,8 @@ void handleCommand(char* line) {
     motorTestActive = false;
     testEffect = TestEffect::Off;
     Serial.println(F("Motor OFF."));
+  } else if (strcmp(line, "motor info") == 0) {
+    motor.printInfo();
   } else if (strcmp(line, "motor test") == 0) {
     if (!motorArmed) {
       Serial.println(F("Type 'motor on' first."));
@@ -645,6 +655,7 @@ void pollSerial() {
 void loop() {
   loopHeartbeatMs = millis();
   pollSerial();
+  motor.update();
 
   if (sinceReport >= REPORT_INTERVAL_US) {
     sinceReport = 0;

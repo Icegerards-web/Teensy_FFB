@@ -8,6 +8,7 @@ Firmware for a DIY force-feedback steering wheel on a **Teensy 4.0**.
 | 2 | Safe motor drive (BTS7960) with limits, end stops and a watchdog | done |
 | 3 | Force feedback from games (HID PID / DirectInput) | done (untested in games) |
 | 4 | Tuning and per-game testing (BeamNG, Live for Speed, F1 2020) | tuning tools done, see [docs/testing-and-tuning.md](docs/testing-and-tuning.md) |
+| + | Hoverboard hub motor on a hacked hoverboard mainboard (~25 euro controller) | code done, untested on hardware, see [docs/hoverboard-esc.md](docs/hoverboard-esc.md) |
 
 ## Files
 
@@ -21,12 +22,17 @@ firmware/teensy_ffb/
   Debouncer.h           filters out switch bounce on buttons/paddles
   MotorDriver.h         interface any motor driver must follow
   Bts7960Driver.h       the BTS7960 (IBT-2) version of that interface
+  HoverboardDriver.h    hoverboard motor via a hacked hoverboard mainboard
+  HoverboardProtocol.h  the serial message format the hoverboard board uses
   ForceSafety.h         faults, end stops, torque and slew limits for the motor
   FfbEngine.h/.cpp      force-feedback effects from games -> one torque
   FfbUsb.h/.cpp         connects the engine to the patched Teensy USB code
   FfbReportSizes.h      generated: byte size of each USB report
   Tuning.h              always-on feel: damping, friction, minimum torque
 docs/testing-and-tuning.md  step-by-step bring-up, per-game notes, tuning table
+docs/hoverboard-esc.md      the 25 euro hoverboard motor controller: parts, wiring, setup
+hardware/ffb30_vesc/        own VESC-compatible motor controller board, with PCBWay files
+hoverboard_fw/              settings patch + ready-built firmware for the hoverboard board
 core_patch/usb_ffb_desc.h   generated: the USB HID descriptor (with force feedback)
 tools/
   patch_teensy_core.py  adds the "Serial + FFB Wheel" USB type to Teensyduino
@@ -54,6 +60,8 @@ platformio.ini          optional PlatformIO build file
     while the Teensy boots or is being programmed
   - VCC to the Teensy 3.3V, GND to Teensy GND
   - B+/B- to the motor power supply, M+/M- to the motor
+- **Hoverboard motor instead:** see [docs/hoverboard-esc.md](docs/hoverboard-esc.md)
+  (3 wires: Teensy pin 1, pin 0 and GND to the board's left sensor cable).
 - **Optional e-stop button:** set `ESTOP_PIN` in `config.h`, wire to GND.
 
 The pin numbers in `config.h` are placeholders until the real wiring is known.

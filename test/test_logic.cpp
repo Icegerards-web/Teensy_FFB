@@ -10,6 +10,7 @@
 
 #include "AxisMath.h"
 #include "Debouncer.h"
+#include "HoverboardProtocol.h"
 #include "ForceSafety.h"
 #include "Tuning.h"
 
@@ -233,7 +234,48 @@ static void testTuning() {
   CHECK_NEAR(tuning::apply(-1.0f, 1.0f, t), -1.0, 1e-6);
 }
 
+// Hoverboard serial messages: byte layout matches EFeru's hoverserial.ino.
+static void testHoverboard() {
+  using namespace hoverboard;
+  uint8_t f[COMMAND_SIZE];
+  encodeCommand(0.5f, f);  // left = 500 = 0x01F4, right = 0
+  CHECK_EQ(f[0], 0xCD); CHECK_EQ(f[1], 0xAB);
+  CHECK_EQ(f[2], 0xF4); CHECK_EQ(f[3], 0x01);
+  CHECK_EQ(f[4], 0); CHECK_EQ(f[5], 0);
+  uint16_t sum = 0xABCD ^ 500;
+  CHECK_EQ(f[6], sum & 0xFF); CHECK_EQ(f[7], sum >> 8);
+  encodeCommand(-2.0f, f);  // clamped to -1000
+  CHECK_EQ((int16_t)(f[2] | (f[3] << 8)), -1000);
+  encodeCommand(-0.0004f, f);  // rounds to 0
+  CHECK_EQ((int16_t)(f[2] | (f[3] << 8)), 0);
+
+  // Build a feedback message and feed it after some junk bytes.
+  int16_t w[9] = {(int16_t)0xABCD, 10, 0, -3, 42, 3650, 251, 0, 0};
+  uint16_t s = 0;
+  for (int i = 0; i < 8; i++) s ^= (uint16_t)w[i];
+  w[8] = (int16_t)s;
+  uint8_t bytes[FEEDBACK_SIZE];
+  for (int i = 0; i < 9; i++) { bytes[2 * i] = w[i] & 0xFF; bytes[2 * i + 1] = ((uint16_t)w[i]) >> 8; }
+  FeedbackParser p;
+  const uint8_t junk[] = {0x12, 0xCD, 0x00, 0xCD};  // includes a false start
+  for (uint8_t b : junk) CHECK_EQ(p.push(b), 0);
+  int done = 0;
+  for (uint8_t b : bytes) done += p.push(b);
+  CHECK_EQ(done, 1);
+  CHECK_EQ(p.latest().speedLeftRpm, 42);
+  CHECK_EQ(p.latest().speedRightRpm, -3);
+  CHECK_EQ(p.latest().batteryVx100, 3650);
+  CHECK_EQ(p.latest().boardTempCx10, 251);
+  // A corrupted message is rejected.
+  bytes[9] ^= 0x01;
+  done = 0;
+  for (uint8_t b : bytes) done += p.push(b);
+  CHECK_EQ(done, 0);
+  CHECK_EQ(p.badCount(), 1);
+}
+
 int main() {
+  testHoverboard();
   testTuning();
   testSafety();
   testVelocity();

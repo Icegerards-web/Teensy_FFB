@@ -86,6 +86,16 @@ constexpr int POT_FAULT_MARGIN = 8;
 constexpr uint32_t REPORT_INTERVAL_US = 1000;
 
 // =============================================================================
+//  WHICH MOTOR DRIVER?
+// =============================================================================
+//   MOTOR_BTS7960     brushed DC motor on a BTS7960 / IBT-2 board (pins below)
+//   MOTOR_HOVERBOARD  hoverboard hub motor on a hoverboard mainboard flashed
+//                     with the FOC firmware (see docs/hoverboard-esc.md)
+#define MOTOR_BTS7960 1
+#define MOTOR_HOVERBOARD 2
+#define MOTOR_DRIVER MOTOR_BTS7960  // <-- change to MOTOR_HOVERBOARD
+
+// =============================================================================
 //  STEP 2: MOTOR (BTS7960 / "IBT-2" driver board)
 // =============================================================================
 //  Wiring (all PLACEHOLDERS until confirmed):
@@ -103,12 +113,26 @@ constexpr int MOTOR_LPWM_PIN   = 9;   // <-- PLACEHOLDER
 constexpr int MOTOR_ENABLE_PIN = 10;  // <-- PLACEHOLDER
 
 // If positive torque turns the wheel LEFT instead of right, set true
-// (or swap the two motor wires). Check with the serial command "motor test".
+// (BTS7960: or swap the two motor wires. Hoverboard: just use this setting,
+// swapping 2 of the 3 phase wires also needs the hall wires swapped). Check with the serial command "motor test".
 constexpr bool MOTOR_INVERT = false;
 
 // 20 kHz is above human hearing, so the motor doesn't whine.
 constexpr float MOTOR_PWM_FREQUENCY_HZ = 20000.0f;
 constexpr int MOTOR_PWM_BITS = 12;  // duty cycle 0..4095
+
+// ----- Hoverboard mainboard (only used with MOTOR_HOVERBOARD) ------------------
+//  Wiring, Teensy <-> the board's LEFT sensor cable (4-pin JST):
+//    Teensy pin 1 (TX1) -> board RX (PA3), usually the GREEN wire
+//    Teensy pin 0 (RX1) <- board TX (PA2), usually the BLUE wire
+//    Teensy GND         -- board GND,      usually the BLACK wire
+//  The RED wire carries 15 V: NEVER connect it to the Teensy. On some boards
+//  black is 15 V instead, so measure first (docs/hoverboard-esc.md).
+//  The board's serial pins are 3.3 V, the same as the Teensy, so no level
+//  shifter is needed.
+#define HOVERBOARD_SERIAL Serial1
+constexpr uint32_t HOVERBOARD_BAUD = 115200;   // must match USART2_BAUD on the board
+constexpr uint32_t HOVERBOARD_SEND_INTERVAL_US = 2000;  // a command every 2 ms
 
 // Optional emergency stop button (to GND). Pressing it cuts the motor until
 // you type "motor on" again. -1 = no button.
