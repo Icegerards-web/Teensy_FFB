@@ -77,9 +77,9 @@ same side. Look closely at the plugs too, these may sit slightly off.
 
 PCBWay's online quote on 25 December 2026 for five boards sent to the Netherlands: $5 for the bare
 boards, $128.82 for assembly, shipping free through the discount. That is **$133.82 without the
-components**. The parts are about $13 to $18 per board, depending on who sells them, so
-expect roughly **$200 in total, or $40 per board**, before VAT and import costs. PCBWay sets the
-final price after looking at the files.
+components**. The parts are about $13 to $18 per board, depending on who sells them, so expect roughly
+**$200 to $225 in total, or $40 to $45 per board**, before VAT and import costs. PCBWay sets the final
+price after looking at the files.
 
 JLCPCB, worked out from its published fees and part prices of the same day, without shipping, tax or coupons:
 
