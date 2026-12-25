@@ -3,6 +3,8 @@
 A 98 x 74 mm motor controller that runs the open-source VESC firmware, made to be ordered
 assembled from PCBWay.
 
+A simpler version that costs about a third to order is in [`../ffb30_lite/`](../ffb30_lite/).
+
 **This is a first version that nobody has built yet.** The connections, the copper and the firmware
 build were checked by software. No real board has been powered up. First versions of boards like
 this often need a fix, so follow the first power-up steps below and do not start with the battery.
