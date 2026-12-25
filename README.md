@@ -31,6 +31,7 @@ firmware/teensy_ffb/
   Tuning.h              always-on feel: damping, friction, minimum torque
 docs/testing-and-tuning.md  step-by-step bring-up, per-game notes, tuning table
 docs/hoverboard-esc.md      the 25 euro hoverboard motor controller: parts, wiring, setup
+hardware/ffb30_vesc/        own VESC-compatible motor controller board, with PCBWay files
 hoverboard_fw/              settings patch + ready-built firmware for the hoverboard board
 core_patch/usb_ffb_desc.h   generated: the USB HID descriptor (with force feedback)
 tools/
